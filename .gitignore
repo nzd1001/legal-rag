@@ -1,0 +1,17 @@
+__pycache__/
+*.py[oc]
+build/
+dist/
+*.egg-info
+.venv
+.env
+.pytest_cache/
+.ruff_cache/
+
+# Raw PDFs are re-downloadable from data/sources.toml; processed data is rebuilt by ingest.
+data/raw/
+data/processed/
+qdrant_data/
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/

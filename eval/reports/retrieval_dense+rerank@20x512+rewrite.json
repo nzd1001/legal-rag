@@ -1,0 +1,63 @@
+{
+ "fact": {
+  "khoan_R@1": 0.717,
+  "khoan_R@3": 0.87,
+  "khoan_R@5": 0.913,
+  "khoan_R@10": 0.913,
+  "khoan_MRR": 0.796,
+  "dieu_R@1": 0.783,
+  "dieu_R@3": 0.913,
+  "dieu_R@5": 0.935,
+  "dieu_R@10": 0.935,
+  "dieu_MRR": 0.846
+ },
+ "ALL": {
+  "khoan_R@1": 0.593,
+  "khoan_R@3": 0.769,
+  "khoan_R@5": 0.83,
+  "khoan_R@10": 0.87,
+  "khoan_MRR": 0.768,
+  "dieu_R@1": 0.775,
+  "dieu_R@3": 0.918,
+  "dieu_R@5": 0.95,
+  "dieu_R@10": 0.957,
+  "dieu_MRR": 0.882,
+  "latency_ms": 3046
+ },
+ "fine": {
+  "khoan_R@1": 0.655,
+  "khoan_R@3": 0.862,
+  "khoan_R@5": 0.914,
+  "khoan_R@10": 0.948,
+  "khoan_MRR": 0.763,
+  "dieu_R@1": 0.845,
+  "dieu_R@3": 0.948,
+  "dieu_R@5": 0.983,
+  "dieu_R@10": 1.0,
+  "dieu_MRR": 0.901
+ },
+ "multi_hop": {
+  "khoan_R@1": 0.3,
+  "khoan_R@3": 0.45,
+  "khoan_R@5": 0.525,
+  "khoan_R@10": 0.675,
+  "khoan_MRR": 0.704,
+  "dieu_R@1": 0.8,
+  "dieu_R@3": 0.95,
+  "dieu_R@5": 1.0,
+  "dieu_R@10": 1.0,
+  "dieu_MRR": 0.887
+ },
+ "amended": {
+  "khoan_R@1": 0.38,
+  "khoan_R@3": 0.542,
+  "khoan_R@5": 0.672,
+  "khoan_R@10": 0.703,
+  "khoan_MRR": 0.781,
+  "dieu_R@1": 0.469,
+  "dieu_R@3": 0.781,
+  "dieu_R@5": 0.812,
+  "dieu_R@10": 0.812,
+  "dieu_MRR": 0.911
+ }
+}

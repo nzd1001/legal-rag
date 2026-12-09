@@ -1,0 +1,33 @@
+# Nguồn văn bản pháp luật. Chỉ dùng nguồn chính thức của Chính phủ (Công báo, datafiles.chinhphu.vn).
+# Ưu tiên bản Công báo: có text layer sạch. (Bản 168 trên datafiles là bản scan; bản VBHN 55
+# trên datafiles có trang cuối lỗi font.)
+# Văn bản có nhiều file (Công báo chia nhiều số) liệt kê theo thứ tự; file sau bắt đầu bằng "(Tiếp theo Công báo...)".
+
+[[doc]]
+id = "luat-36-2024"
+short = "Luật TTATGTĐB 2024"
+title = "Luật Trật tự, an toàn giao thông đường bộ số 36/2024/QH15 (văn bản hợp nhất 55/VBHN-VPQH, gồm sửa đổi bởi Luật 118/2025/QH15)"
+effective = "2025-01-01"
+files = [
+  { name = "36-2024-qh15-vbhn-congbao.pdf", url = "https://congbaocdn.chinhphu.vn/180507251028987904/2026/4/9/469185-1775546423_v1_1775697063_signed.pdf" },
+]
+
+[[doc]]
+id = "nd-168-2024"
+short = "NĐ 168/2024/NĐ-CP"
+title = "Nghị định 168/2024/NĐ-CP quy định xử phạt vi phạm hành chính về trật tự, an toàn giao thông đường bộ; trừ điểm, phục hồi điểm giấy phép lái xe"
+effective = "2025-01-01"
+files = [
+  { name = "168-2024-nd-cp_p1.pdf", url = "https://g7.cdnchinhphu.vn/api/download/stream?Url=tm-8mq6BhNw0NbrKRhTDAQWsKg3tuqaY0aWypnY78U6M2BY68Ekp0Gvvr483flbRNidAfjK_asJmOrDeHlDqFO3YB1Fs342oEPcNsalkOOhLQ1sFKfqhZrZAe5Qz9ig8gG3ryGHhKI1CWcuSgZW91Q~~&file_name=2025_75+%2b+76_168-2024-N%c4%90-CP.pdf" },
+  { name = "168-2024-nd-cp_p2.pdf", url = "https://g7.cdnchinhphu.vn/api/download/stream?Url=tm-8mq6BhNw0NbrKRhTDAQWsKg3tuqaY0aWypnY78U6M2BY68Ekp0Gvvr483flbRNidAfjK_asJmOrDeHlDqFG-EQ-9GsFNgF2fbW0jL0ATQ6g4YdbHBWhVKqDMXxwM7GAjLaKNzqnUEdtwZxWEPVQ~~&file_name=2025_77+%2b+78_168-2024-N%c4%90-CP.pdf" },
+]
+
+[[doc]]
+id = "nd-238-2026"
+short = "NĐ 238/2026/NĐ-CP"
+title = "Nghị định 238/2026/NĐ-CP sửa đổi, bổ sung một số điều của Nghị định 168/2024/NĐ-CP"
+effective = "2026-08-15"
+amends = "nd-168-2024"
+files = [
+  { name = "238-2026-nd-cp.pdf", url = "https://g7.cdnchinhphu.vn/api/download/stream?Url=tm-8mq6BhNw0NbrKRhTDAaHMpvrqWaeHuYm7lW3HNfzTzww8Myg35dDL_fJB4izwFbNEe4ULDc5xjFZue7f3YnRhImer3OI18cCmJwhB7ZhT7RQEmdzdHrM-zX_qoOt2eeEq6F54ScvHH-4H59wIig~~&file_name=2026_391_238%2f2026%2fN%c4%90-CP.pdf" },
+]

@@ -1,0 +1,37 @@
+[project]
+name = "legal-rag"
+version = "0.1.0"
+description = "RAG chatbot hỏi đáp pháp luật giao thông đường bộ Việt Nam, có trích dẫn điều khoản và evaluation"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.166.0",
+    "flagembedding>=1.4.2",
+    "langfuse>=5.3.0",
+    "openai>=3.66.0",
+    "pydantic>=2.14.4",
+    "pymupdf>=2.2",
+    "qdrant-client>=1.20.0",
+    "uvicorn>=0.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+]
+ui = [
+    "httpx>=0.29.0",
+    "streamlit>=1.68.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.23,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]  # formatter handles code; long lines left are prompt/prose strings

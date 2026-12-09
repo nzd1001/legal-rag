@@ -1,0 +1,56 @@
+{
+ "fact": {
+  "correct": 0.891,
+  "faithful": 0.783,
+  "context_recall": 0.891,
+  "cite_recall": 0.891,
+  "refused": 0.043,
+  "n": 46
+ },
+ "ALL": {
+  "correct": 0.891,
+  "faithful": 0.771,
+  "context_recall": 0.907,
+  "cite_recall": 0.886,
+  "refused": 0.212,
+  "n": 165,
+  "false_refusal": 0.071,
+  "api_errors": 0,
+  "retrieval_ms": 734,
+  "generation_ms": 3354,
+  "llm": "gpt-5.6-luna",
+  "judge": "gpt-5.6-luna"
+ },
+ "fine": {
+  "correct": 0.897,
+  "faithful": 0.862,
+  "context_recall": 0.931,
+  "cite_recall": 0.931,
+  "refused": 0.069,
+  "n": 58
+ },
+ "multi_hop": {
+  "correct": 0.85,
+  "faithful": 0.8,
+  "context_recall": 0.9,
+  "cite_recall": 0.85,
+  "refused": 0.15,
+  "n": 20
+ },
+ "amended": {
+  "correct": 0.75,
+  "faithful": 0.375,
+  "context_recall": 0.875,
+  "cite_recall": 0.75,
+  "refused": 0.062,
+  "n": 16
+ },
+ "out_of_scope": {
+  "correct": 1.0,
+  "faithful": null,
+  "context_recall": null,
+  "cite_recall": null,
+  "refused": 1.0,
+  "n": 25
+ }
+}
