@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # Unit tests need no GPU, Qdrant or OpenAI key: model/DB/LLM calls are monkeypatched, and the test that
+    # parses the real PDFs skips itself when data/raw/ is absent (it is git-ignored).
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      # ponytail: installs CUDA torch (~3 GB) that the tests never import; move torch/flagembedding to an
+      # optional extra if CI time starts to matter.
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
+
+  docker-ui:
+    # Builds the light UI image to catch Dockerfile breakage. The API image (~10 GB with CUDA torch) is built
+    # locally; it does not fit comfortably on a free runner.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target ui -t legal-rag-ui .

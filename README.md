@@ -1,5 +1,7 @@
 # legal-rag
 
+[![ci](https://github.com/nzd1001/legal-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/nzd1001/legal-rag/actions/workflows/ci.yml)
+
 RAG chatbot hỏi đáp pháp luật giao thông đường bộ Việt Nam: trả lời có trích dẫn điều, khoản; được đánh giá bằng golden set.
 
 ## Tài liệu
@@ -13,6 +15,7 @@ RAG chatbot hỏi đáp pháp luật giao thông đường bộ Việt Nam: tr�
 | [5. Guardrails](docs/05-guardrails.md) | Che CCCD/SĐT, giới hạn phạm vi, kiểm tra con số trong câu trả lời |
 | [6. Evaluation](docs/06-evaluation.md) | Golden set, chỉ số retrieval và generation, phân tích lỗi, unit test |
 | [7. Serving & observability](docs/07-serving-observability.md) | FastAPI SSE, Streamlit, Langfuse |
+| [8. Infrastructure](docs/08-infrastructure.md) | Docker (GPU), Compose, CI; vì sao không dùng K8s |
 
 ## Dữ liệu
 
@@ -48,8 +51,19 @@ Kết quả: 799 chunk, gồm 89 Điều Luật, 55 Điều NĐ 168 và 21 Đi�
 
 ## Chạy
 
+**Docker Compose** (cần GPU NVIDIA và `.env` có `OPENAI_API_KEY`; chi tiết ở [docs/08-infrastructure.md](docs/08-infrastructure.md)):
+
 ```bash
-docker compose up -d                       # Qdrant
+docker compose up -d --build                                # qdrant + api + ui
+docker compose run --rm api python -m legal_rag.ingest      # lần đầu
+docker compose run --rm api python -m legal_rag.retrieval   # lần đầu
+# UI: http://localhost:8501
+```
+
+**Chạy local bằng uv** (khi phát triển):
+
+```bash
+docker compose up -d qdrant                # chỉ Qdrant
 uv run python -m legal_rag.retrieval       # index chunk vào Qdrant (bge-m3, GPU)
 uv run --env-file .env uvicorn legal_rag.api:app --port 8000
 uv run --group ui streamlit run ui/app.py  # http://localhost:8501

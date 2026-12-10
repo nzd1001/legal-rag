@@ -1,10 +1,54 @@
+# Whole stack on one GPU machine:
+#   docker compose up -d --build                                  # qdrant + api + ui
+#   docker compose run --rm api python -m legal_rag.ingest        # once: PDFs -> data/processed/chunks.jsonl
+#   docker compose run --rm api python -m legal_rag.retrieval     # once: embed + index into Qdrant
+# UI: http://localhost:8501 · API: http://localhost:8000/docs
 services:
   qdrant:
     image: qdrant/qdrant:v1.20.3
     ports:
-      - "6333:6333"
+      - "127.0.0.1:6333:6333"  # no auth on Qdrant: reachable from this machine only
     volumes:
       - qdrant_data:/qdrant/storage
+    restart: unless-stopped
+
+  api:
+    build: { context: ., target: api }
+    image: legal-rag-api
+    env_file: .env  # OPENAI_API_KEY, optional LANGFUSE_* / LLM_MODEL
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    volumes:
+      - ./data:/app/data
+      # Reuse the host's Hugging Face cache: bge-m3 + reranker are ~6.5 GB, downloaded once.
+      - ${HF_CACHE:-${HOME}/.cache/huggingface}:/home/app/.cache/huggingface
+    ports:
+      - "127.0.0.1:8000:8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - { driver: nvidia, count: 1, capabilities: [gpu] }
+    healthcheck:
+      # /health answers only after lifespan has loaded the models and reached Qdrant (~40 s, longer on first
+      # download). No curl in the slim image, hence python.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      start_period: 300s
+      retries: 3
+    depends_on: [qdrant]
+    restart: unless-stopped  # also covers starting before Qdrant accepts connections
+
+  ui:
+    build: { context: ., target: ui }
+    image: legal-rag-ui
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api: { condition: service_healthy }
     restart: unless-stopped
 
 volumes:

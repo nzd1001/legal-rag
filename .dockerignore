@@ -1,0 +1,15 @@
+# Secrets are passed at runtime (env_file), never baked into an image.
+.env
+.git
+.github
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+# Mounted at runtime / not needed in images
+data
+qdrant_data
+eval
+tests
+docs
+graft

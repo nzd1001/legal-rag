@@ -34,9 +34,9 @@ Một lời gọi `chat.completions.parse` trả về một đối tượng Pyda
 ```python
 class Route(BaseModel):
     route: Literal["legal", "chitchat", "out_of_scope"]
-    standalone_question: str   # câu hỏi nối tiếp viết thành câu độc lập, dựa vào history
-    legal_query: str           # chỉ với legal: viết lại bằng thuật ngữ pháp lý để retrieve
-    reply: str                 # chỉ với chitchat: câu trả lời ngắn
+    standalone_question: str  # câu hỏi nối tiếp viết thành câu độc lập, dựa vào history
+    legal_query: str  # chỉ với legal: viết lại bằng thuật ngữ pháp lý để retrieve
+    reply: str  # chỉ với chitchat: câu trả lời ngắn
 ```
 
 Một lời gọi này làm ba việc mà trước đây cần hai lời gọi LLM riêng (condense và rewrite) và không có bước rẽ nhánh nào:
