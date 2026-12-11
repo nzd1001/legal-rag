@@ -79,7 +79,9 @@ uv run --group ui streamlit run ui/app.py
 uv run pytest
 ```
 
-Tracing: thêm `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` vào `.env`.
+Tracing: thêm `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` vào `.env`. Mỗi câu hỏi là một trace (router → retrieve → generation), có token, chi phí, latency và `session_id`:
+
+![Langfuse trace](image/langfuse.png)
 
 **API:** `POST /chat` với `{"question", "history", "session_id"}`, trả về SSE: `sources` → `token`… → `done` (`route`, `citations`, `warnings`).
 
