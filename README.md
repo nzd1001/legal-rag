@@ -8,18 +8,7 @@ RAG chatbot hỏi đáp pháp luật giao thông đường bộ Việt Nam. Câu
 
 ## Kiến trúc
 
-```mermaid
-flowchart LR
-    ingest["Ingestion<br/>PDF → chunk theo khoản"] -.-> db[("Qdrant<br/>+ graph trích dẫn")]
-    ui["Streamlit UI"] --> router["Guardrail + Router<br/>che PII · phân loại câu hỏi"]
-    router -- legal --> retrieve["Retrieval<br/>bge-m3 + reranker"]
-    db -.-> retrieve
-    retrieve --> ctx["Dựng context<br/>small-to-big + graph"]
-    ctx --> llm["LLM<br/>trả lời + trích dẫn"]
-    llm --> check["Kiểm tra<br/>đầu ra"]
-    check -- SSE --> ui
-    router -- "chitchat / ngoài phạm vi" --> ui
-```
+![Kiến trúc](image/architecture.svg)
 
 ## Dữ liệu
 

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="370" viewBox="0 0 960 370" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #334155; stroke-width: 1.5; }
+      .store { fill: #e0ecff; stroke: #2563eb; stroke-width: 1.5; }
+      .llm { fill: #fff4dc; stroke: #b45309; stroke-width: 1.5; }
+      .t { font-size: 15px; font-weight: 600; fill: #0f172a; text-anchor: middle; }
+      .s { font-size: 12.5px; fill: #475569; text-anchor: middle; }
+      .e { stroke: #475569; stroke-width: 1.6; fill: none; marker-end: url(#a); }
+      .d { stroke-dasharray: 5 4; }
+      .l { font-size: 12.5px; fill: #334155; text-anchor: middle; }
+    </style>
+  </defs>
+  <rect width="960" height="370" rx="12" fill="#f8fafc"/>
+
+  <!-- indexing (offline) -->
+  <rect class="box" x="270" y="20" width="180" height="64" rx="10"/>
+  <text class="t" x="360" y="48">Ingestion</text>
+  <text class="s" x="360" y="68">PDF → chunk theo khoản</text>
+  <rect class="store" x="510" y="20" width="180" height="64" rx="10"/>
+  <text class="t" x="600" y="48">Qdrant + graph</text>
+  <text class="s" x="600" y="68">799 chunk · 696 cạnh</text>
+
+  <!-- online, row 1 -->
+  <rect class="box" x="30" y="150" width="180" height="64" rx="10"/>
+  <text class="t" x="120" y="178">Người dùng</text>
+  <text class="s" x="120" y="198">Streamlit UI</text>
+  <rect class="llm" x="270" y="150" width="180" height="64" rx="10"/>
+  <text class="t" x="360" y="178">Guardrail + Router</text>
+  <text class="s" x="360" y="198">che PII · phân loại câu hỏi</text>
+  <rect class="box" x="510" y="150" width="180" height="64" rx="10"/>
+  <text class="t" x="600" y="178">Retrieval</text>
+  <text class="s" x="600" y="198">bge-m3 + reranker</text>
+  <rect class="box" x="750" y="150" width="180" height="64" rx="10"/>
+  <text class="t" x="840" y="178">Dựng context</text>
+  <text class="s" x="840" y="198">small-to-big + graph</text>
+
+  <!-- online, row 2 -->
+  <rect class="box" x="510" y="280" width="180" height="64" rx="10"/>
+  <text class="t" x="600" y="308">Kiểm tra đầu ra</text>
+  <text class="s" x="600" y="328">số tiền · số điểm</text>
+  <rect class="llm" x="750" y="280" width="180" height="64" rx="10"/>
+  <text class="t" x="840" y="308">LLM</text>
+  <text class="s" x="840" y="328">trả lời + trích dẫn [n]</text>
+
+  <!-- edges -->
+  <path class="e d" d="M450,52 H508"/>
+  <path class="e d" d="M600,84 V148"/>
+  <path class="e" d="M210,182 H268"/>
+  <path class="e" d="M450,182 H508"/>
+  <text class="l" x="479" y="174">legal</text>
+  <path class="e" d="M690,182 H748"/>
+  <path class="e" d="M840,214 V278"/>
+  <path class="e" d="M750,312 H692"/>
+  <path class="e" d="M510,312 H120 V216"/>
+  <text class="l" x="315" y="304">stream kết quả (SSE)</text>
+  <path class="e" d="M360,150 V122 H120 V148"/>
+  <text class="l" x="240" y="114">chitchat / ngoài phạm vi</text>
+</svg>
