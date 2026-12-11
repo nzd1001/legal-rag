@@ -9,33 +9,16 @@ RAG chatbot hỏi đáp pháp luật giao thông đường bộ Việt Nam. Câu
 ## Kiến trúc
 
 ```mermaid
-flowchart TB
-    subgraph indexing["Indexing (offline)"]
-        direction LR
-        pdf["PDF Công báo<br/>Luật 36 · NĐ 168 · NĐ 238"] --> parse["Parse cấu trúc<br/>Chương → Điều → Khoản"]
-        parse --> chunks[("799 chunk<br/>theo khoản")]
-        chunks --> embed["bge-m3<br/>dense 1024"]
-        embed --> qdrant[("Qdrant")]
-        chunks --> refs[("Graph trích dẫn<br/>696 cạnh")]
-    end
-
-    subgraph serving["Hỏi đáp (online)"]
-        ui["Streamlit UI"] -- "POST /chat" --> api["FastAPI · SSE"]
-        api --> pii["Che CCCD / SĐT"]
-        pii --> router{"Router<br/>1 lời gọi LLM"}
-        router -- chitchat --> reply["Trả lời ngắn"]
-        router -- out_of_scope --> refuse["Từ chối"]
-        router -- legal --> retrieve["Dense retrieval<br/>câu hỏi + truy vấn pháp lý"]
-        retrieve --> rerank["bge-reranker-v2-m3<br/>top 5 khoản"]
-        rerank --> ctx["Dựng context<br/>small-to-big · graph hop · văn bản sửa đổi"]
-        ctx --> llm["LLM sinh câu trả lời<br/>trích dẫn [n] · stream"]
-        llm --> check["Kiểm tra số tiền / số điểm<br/>với đoạn được trích dẫn"]
-        check -- "sources · token · done" --> ui
-    end
-
-    qdrant -.-> retrieve
-    refs -.-> ctx
-    api -.-> langfuse[("Langfuse<br/>tracing")]
+flowchart LR
+    ingest["Ingestion<br/>PDF → chunk theo khoản"] -.-> db[("Qdrant<br/>+ graph trích dẫn")]
+    ui["Streamlit UI"] --> router["Guardrail + Router<br/>che PII · phân loại câu hỏi"]
+    router -- legal --> retrieve["Retrieval<br/>bge-m3 + reranker"]
+    db -.-> retrieve
+    retrieve --> ctx["Dựng context<br/>small-to-big + graph"]
+    ctx --> llm["LLM<br/>trả lời + trích dẫn"]
+    llm --> check["Kiểm tra<br/>đầu ra"]
+    check -- SSE --> ui
+    router -- "chitchat / ngoài phạm vi" --> ui
 ```
 
 ## Dữ liệu
