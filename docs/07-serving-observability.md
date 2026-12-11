@@ -89,7 +89,7 @@ Các trace của cùng một cuộc chat được gom theo **`session_id`**, đ�
 
 Đầu vào của trace là **câu hỏi đã che dữ liệu cá nhân** (xem [05-guardrails.md](05-guardrails.md#che-cccd-và-sđt)). Output của trace `chat` không được ghi (`capture_output=False`), vì phần này là toàn bộ context, quá lớn; text câu trả lời đã có trong generation của LLM.
 
-Đã kiểm tra với key giả rằng luồng event không bị ảnh hưởng khi bật tracing và span được gửi đi. Chưa kiểm tra trên một project Langfuse thật.
+Đã kiểm tra trên Langfuse tự host: một câu hỏi tạo một trace `chat` gồm `route`, generation của router, `retrieve` và generation sinh câu trả lời; mọi observation đều mang `session_id`.
 
 ## Latency đo thực tế
 

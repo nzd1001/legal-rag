@@ -1,0 +1,170 @@
+{
+  "hits only": {
+    "recall": 0.8470238095238095,
+    "amended": 0.7864583333333334,
+    "fact": 0.8913043478260869,
+    "fine": 0.9310344827586207,
+    "multi_hop": 0.55,
+    "passages": 6.435714285714286,
+    "words": 1441.1214285714286,
+    "multi_hop_misses": [
+      "multi_hop-002",
+      "multi_hop-003",
+      "multi_hop-004",
+      "multi_hop-006",
+      "multi_hop-007",
+      "multi_hop-008",
+      "multi_hop-010",
+      "multi_hop-011",
+      "multi_hop-012",
+      "multi_hop-013",
+      "multi_hop-014",
+      "multi_hop-015",
+      "multi_hop-017",
+      "multi_hop-018",
+      "multi_hop-020"
+    ]
+  },
+  "small-to-big": {
+    "recall": 0.9071428571428571,
+    "amended": 0.875,
+    "fact": 0.8913043478260869,
+    "fine": 0.9310344827586207,
+    "multi_hop": 0.9,
+    "passages": 16.735714285714284,
+    "words": 2626.7214285714285,
+    "multi_hop_misses": [
+      "multi_hop-004",
+      "multi_hop-012",
+      "multi_hop-015",
+      "multi_hop-020"
+    ]
+  },
+  "+ graph all": {
+    "recall": 0.9178571428571428,
+    "amended": 0.875,
+    "fact": 0.8913043478260869,
+    "fine": 0.9310344827586207,
+    "multi_hop": 0.975,
+    "passages": 23.957142857142856,
+    "words": 5196.4857142857145,
+    "multi_hop_misses": [
+      "multi_hop-012"
+    ]
+  },
+  "+ graph top2 (prod)": {
+    "recall": 0.9142857142857143,
+    "amended": 0.875,
+    "fact": 0.8913043478260869,
+    "fine": 0.9310344827586207,
+    "multi_hop": 0.95,
+    "passages": 18.764285714285716,
+    "words": 3499.5142857142855,
+    "multi_hop_misses": [
+      "multi_hop-012",
+      "multi_hop-015"
+    ]
+  },
+  "+ graph top3": {
+    "recall": 0.9142857142857143,
+    "amended": 0.875,
+    "fact": 0.8913043478260869,
+    "fine": 0.9310344827586207,
+    "multi_hop": 0.95,
+    "passages": 19.62142857142857,
+    "words": 3815.1642857142856,
+    "multi_hop_misses": [
+      "multi_hop-012",
+      "multi_hop-015"
+    ]
+  },
+  "+ graph top5": {
+    "recall": 0.9142857142857143,
+    "amended": 0.875,
+    "fact": 0.8913043478260869,
+    "fine": 0.9310344827586207,
+    "multi_hop": 0.95,
+    "passages": 21.021428571428572,
+    "words": 4281.392857142857,
+    "multi_hop_misses": [
+      "multi_hop-012",
+      "multi_hop-015"
+    ]
+  },
+  "+ graph top2 @512": {
+    "recall": 0.9107142857142857,
+    "amended": 0.875,
+    "fact": 0.8913043478260869,
+    "fine": 0.9310344827586207,
+    "multi_hop": 0.925,
+    "passages": 18.85,
+    "words": 3389.0785714285716,
+    "multi_hop_misses": [
+      "multi_hop-012",
+      "multi_hop-015",
+      "multi_hop-020"
+    ]
+  },
+  "graph only top3": {
+    "recall": 0.8982142857142857,
+    "amended": 0.828125,
+    "fact": 0.8913043478260869,
+    "fine": 0.9310344827586207,
+    "multi_hop": 0.875,
+    "passages": 16.057142857142857,
+    "words": 2924.8714285714286,
+    "multi_hop_misses": [
+      "multi_hop-004",
+      "multi_hop-012",
+      "multi_hop-015",
+      "multi_hop-020"
+    ]
+  },
+  "graph only top5": {
+    "recall": 0.9017857142857143,
+    "amended": 0.828125,
+    "fact": 0.8913043478260869,
+    "fine": 0.9310344827586207,
+    "multi_hop": 0.9,
+    "passages": 17.514285714285716,
+    "words": 3429.05,
+    "multi_hop_misses": [
+      "multi_hop-004",
+      "multi_hop-012",
+      "multi_hop-015"
+    ]
+  },
+  "intra-article top3": {
+    "recall": 0.8910714285714286,
+    "amended": 0.828125,
+    "fact": 0.8913043478260869,
+    "fine": 0.9310344827586207,
+    "multi_hop": 0.825,
+    "passages": 15.657142857142857,
+    "words": 2553.3785714285714,
+    "multi_hop_misses": [
+      "multi_hop-004",
+      "multi_hop-006",
+      "multi_hop-011",
+      "multi_hop-012",
+      "multi_hop-015",
+      "multi_hop-020"
+    ]
+  },
+  "intra-article top5": {
+    "recall": 0.8946428571428572,
+    "amended": 0.828125,
+    "fact": 0.8913043478260869,
+    "fine": 0.9310344827586207,
+    "multi_hop": 0.85,
+    "passages": 16.82857142857143,
+    "words": 2795.2428571428572,
+    "multi_hop_misses": [
+      "multi_hop-004",
+      "multi_hop-006",
+      "multi_hop-011",
+      "multi_hop-012",
+      "multi_hop-015"
+    ]
+  }
+}

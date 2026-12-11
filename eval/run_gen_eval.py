@@ -14,7 +14,6 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import openai
 from openai import OpenAI
 from pydantic import BaseModel
 
@@ -88,10 +87,10 @@ def run_item(item: dict) -> dict:
 
 
 def safe_run_item(item: dict) -> dict:
-    """One failed API call (e.g. a false-positive safety flag) must not discard the whole run."""
+    """One failed item (a false-positive safety flag, a Qdrant timeout) must not discard the whole run."""
     try:
         return run_item(item)
-    except openai.APIError as e:
+    except Exception as e:
         return {**item, "error": f"{type(e).__name__}: {e}"[:300]}
 
 
@@ -102,7 +101,9 @@ def main() -> None:
     ap.add_argument(
         "--golden", type=Path, default=default if default.exists() else EVAL / "golden_draft.jsonl"
     )
+    ap.add_argument("--tag", default="", help="report suffix, e.g. graph -> generation_graph.json")
     args = ap.parse_args()
+    suffix = f"_{args.tag}" if args.tag else ""
 
     items = [json.loads(line) for line in args.golden.open(encoding="utf-8")]
     items = [it for it in items if it["status"] in ("ok", "draft")]
@@ -112,15 +113,16 @@ def main() -> None:
             per_cat[it["category"]].append(it)
         items = [it for its in per_cat.values() for it in its[: args.limit]]
 
-    # API calls run in parallel; GPU work is serialised by the lock in retrieval.
-    with ThreadPoolExecutor(8) as pool:
-        all_rows = list(pool.map(safe_run_item, items))
-
     out = EVAL / "reports"
     out.mkdir(exist_ok=True)
-    with (out / "gen_items.jsonl").open("w", encoding="utf-8") as fh:
-        for r in all_rows:
+    all_rows = []
+    # API calls run in parallel; GPU work is serialised by the lock in retrieval. Rows are written as they
+    # finish, so a crash midway keeps the answers already paid for.
+    with ThreadPoolExecutor(8) as pool, (out / f"gen_items{suffix}.jsonl").open("w", encoding="utf-8") as fh:
+        for r in pool.map(safe_run_item, items):
+            all_rows.append(r)
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+            fh.flush()
     errors = [r for r in all_rows if "error" in r]
     rows = [r for r in all_rows if "error" not in r]
     for r in errors:
@@ -144,7 +146,7 @@ def main() -> None:
         "llm": LLM_MODEL,
         "judge": JUDGE_MODEL,
     }
-    (out / "generation.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False))
+    (out / f"generation{suffix}.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False))
     print(f"golden={args.golden.name} llm={LLM_MODEL} judge={JUDGE_MODEL}")
     print(f"{'category':<14}{'n':>4}" + "".join(f"{c:>16}" for c in cols))
     for cat in sorted(by_cat, key=lambda c: c == "ALL"):

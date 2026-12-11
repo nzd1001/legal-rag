@@ -16,14 +16,49 @@ Retrieval trả về top 5 **khoản**, nhưng một khoản đứng riêng thư
 
 | Điều chứa khoản | Đưa vào context |
 |---|---|
-| ≤ 1500 từ (trung vị khoảng 470 từ) | **Toàn bộ Điều** |
-| > 1500 từ (Điều dài nhất, mức phạt ô tô, khoảng 6,7k từ) | Khoản lấy được, cộng các **khoản chế tài** của Điều: khoản bắt đầu bằng "Ngoài việc bị…" hoặc "Tịch thu…" |
+| ≤ 1500 từ (152/165 Điều; trung vị 322 từ) | **Toàn bộ Điều** |
+| > 1500 từ (13 Điều; dài nhất là NĐ 168 Điều 32, chủ phương tiện, 6.671 từ) | Khoản lấy được, cộng các **khoản chế tài** của Điều: khoản bắt đầu bằng "Ngoài việc bị…" hoặc "Tịch thu…" |
 
 Sau đó:
 - Các khoản trong cùng Điều được giữ **theo thứ tự trong văn bản**, không theo thứ tự điểm số.
 - `with_amendments()` chèn đoạn sửa đổi của NĐ 238 ngay sau Điều bị sửa.
 
 Trên eval v2, cách này cho context recall 0,924 với chỉ 5 lượt retrieve. Nhóm `multi_hop` có R@5 ở retrieval chỉ khoảng 0,55, nhưng context recall lên 0,895 nhờ small-to-big.
+
+## Một bước đi trên đồ thị trích dẫn (reference graph)
+
+Small-to-big chỉ đi một chiều: tìm được khoản **vi phạm** thì kéo theo khoản **chế tài** của Điều. Chiều ngược lại thì không được: retrieval tìm được khoản chế tài ("…hành vi quy định tại điểm b khoản 6 Điều này bị trừ 02 điểm") nhưng không tìm được khoản 6 chứa mức phạt. Ở Điều dài, khoản 6 sẽ không có trong context. Cả 4 câu `multi_hop` fail ở eval v2 đều thuộc trường hợp này.
+
+Văn bản luật tự ghi rõ nó trích dẫn khoản nào, nên đồ thị được dựng bằng regex, không cần LLM:
+- **Node**: các khoản (chunk) có sẵn.
+- **Cạnh**: trích dẫn trong text: `điểm a khoản 4 Điều này`, `khoản 1 Điều 6 Nghị định này`, danh sách phân cách bằng `,` `;` `và` `hoặc`. Trích dẫn sang luật khác ("Điều 9 Luật Xử lý vi phạm hành chính") bị bỏ qua.
+- Kết quả: 696 cạnh, 325 cạnh nối sang Điều khác. Dựng một lần khi khởi động (`cites()`, `links()`), lưu trong RAM, không cần graph database.
+
+Khi dựng context: lấy hàng xóm (cả hai chiều) của 5 hit, bỏ những khoản đã có trong context, cho reranker chấm theo câu hỏi, rồi thêm **2 khoản tốt nhất** (`GRAPH_EXTRA`). Hàng xóm vẫn được xếp vào đúng Điều của nó, theo thứ tự trong văn bản.
+
+So sánh trên cùng hits (140 câu, dense + rerank trên câu hỏi gốc, không gọi LLM; `eval/run_context_eval.py`):
+
+| Cách dựng context | context recall | multi_hop | số đoạn | số từ |
+|---|---|---|---|---|
+| Chỉ hits | 0,847 | 0,550 | 6,4 | 1.441 |
+| Small-to-big | 0,907 | 0,900 | 16,7 | 2.627 |
+| **+ graph, top 2 (đang dùng)** | **0,914** | **0,950** | 18,8 | 3.500 |
+| + graph, top 2, rerank cắt 512 token | 0,911 | 0,925 | 18,9 | 3.389 |
+| + graph, top 5 | 0,914 | 0,950 | 21,0 | 4.281 |
+| + graph, lấy hết hàng xóm | 0,918 | 0,975 | 24,0 | 5.196 |
+| Graph thay regex chế tài, top 5 | 0,902 | 0,900 | 17,5 | 3.429 |
+| Rerank mọi khoản trong Điều dài, top 5 (không graph) | 0,895 | 0,850 | 16,8 | 2.795 |
+
+Đọc bảng:
+- **Top 2 bằng top 5 về recall** nhưng ngắn hơn, nên chọn top 2. Lấy hết hàng xóm thêm được một câu nhưng context dài gấp đôi, vì một khoản chế tài có thể trích dẫn 9–11 khoản.
+- **Reranker phải đọc tới 1024 token.** Khoản vi phạm thường liệt kê hơn 10 điểm; cắt ở 512 token thì điểm khớp với câu hỏi hay bị cắt mất (multi_hop 0,925 so với 0,950).
+- **Regex chế tài vẫn cần giữ.** Bỏ nó và chỉ dùng graph thì recall thấp hơn.
+- **Graph tốt hơn rerank mù trong Điều**: cạnh trích dẫn thu hẹp ứng viên về đúng những khoản có liên quan pháp lý.
+- Chi phí: thêm khoảng 33% số từ trong context, và **trung vị 124 ms** (tối đa 739 ms) cho lượt rerank hàng xóm.
+
+Còn lại 2 câu fail: `multi_hop-015` có khoản đúng trong số hàng xóm nhưng reranker xếp nó ngoài top 5; `multi_hop-012` không có hit nào nối tới khoản cần tìm, nên graph không có điểm xuất phát.
+
+Lưu ý: context recall chỉ đo context có chứa khoản đúng hay không, không đo câu trả lời có đúng hay không. Context dài hơn có thể làm LLM dễ lấy nhầm con số. Cần chạy lại eval generation để xác nhận.
 
 ## Định dạng context
 

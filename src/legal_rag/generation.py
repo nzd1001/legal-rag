@@ -13,7 +13,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from legal_rag.ingest import load_sources
-from legal_rag.retrieval import chunks, search, with_amendments
+from legal_rag.retrieval import chunks, embed_text, rerank_scores, search, with_amendments
 
 # Tracing is on only when Langfuse is configured: its OpenAI drop-in records every LLM call (prompt, tokens, cost,
 # latency) and @observe groups them with retrieval into one trace per question.
@@ -32,9 +32,15 @@ else:
 
 LLM_MODEL = os.environ.get("LLM_MODEL", "gpt-5.6-luna")
 TOP_K = 5
-WHOLE_ARTICLE_MAX_WORDS = 1500  # median article ~470 words; the longest (fines for cars) ~6.7k
+# Median article 322 words; 13 of 165 exceed this, the longest (NĐ 168 Điều 32, vehicle owners) 6.7k.
+WHOLE_ARTICLE_MAX_WORDS = 1500
 # Khoản holding additional sanctions (point deduction, licence suspension, confiscation) of an article.
 SANCTION = re.compile(r"^\d+[a-z]?\.\s*(Ngoài việc bị|Tịch thu)")
+# Graph hop (eval/run_context_eval.py, 140 golden questions): context recall .907 -> .914, multi_hop .900 -> .950,
+# context +33% words. Top 2 neighbours recall as much as top 5. "All neighbours" reaches multi_hop .975 but doubles
+# the context. Reranked at 1024 tokens: violation khoản list 10+ điểm, and at 512 the matching one is often cut off.
+GRAPH_EXTRA = int(os.environ.get("GRAPH_EXTRA", 2))  # 0 turns the graph hop off (A/B eval)
+GRAPH_RERANK_MAX_LENGTH = 1024
 REFUSAL = "Xin lỗi, tôi không tìm thấy căn cứ trong các văn bản hiện có"
 
 SYSTEM = f"""Bạn là trợ lý tra cứu pháp luật giao thông đường bộ Việt Nam, chỉ dựa trên các đoạn văn bản pháp luật \
@@ -133,9 +139,60 @@ def articles() -> dict[tuple[str, str], list[dict]]:
     return out
 
 
-def build_context(hits: list[dict]) -> list[dict]:
+# Reference graph: cross-references written in the law ("điểm a khoản 4 Điều này", "khoản 1 Điều 6 Nghị định này")
+# become edges between khoản. References into other laws ("... Điều 5 Luật Xử lý vi phạm hành chính") are skipped.
+REF = re.compile(
+    # lists use , ; và hoặc: "điểm b khoản 3; khoản 5; điểm b, điểm c khoản 6 Điều này"
+    r"((?:(?:các\s+)?(?:điểm|khoản)\s+\w+(?:\s*(?:,|;|và|hoặc)\s*(?:(?:các\s+)?(?:điểm|khoản)\s+)?\w+)*\s*)+)"
+    r"(?:của\s+)?Điều\s+(này|\d+[a-z]?)(?!\w)(?!\s+(?:của\s+)?(?:Luật|Nghị định|Bộ luật)\s+(?!này))"
+)
+KHOAN_LIST = re.compile(r"khoản\s+(\d+[a-z]?(?:\s*(?:,|và|hoặc)\s*\d+[a-z]?)*)")  # "khoản 1, 2 và 3"
+
+
+@cache
+def cites() -> dict[str, set[str]]:
+    """khoản id -> khoản ids its text references (same document only)."""
+    ids = {c["id"] for c in chunks()}
+    out = defaultdict(set)
+    for c in chunks():
+        for m in REF.finditer(c["text"]):
+            dieu = c["dieu"] if m[2] == "này" else m[2]
+            for group in KHOAN_LIST.findall(m[1]):
+                for k in re.findall(r"\d+[a-z]?", group):
+                    target = f"{c['doc_id']}/d{dieu}/k{k}"
+                    if target in ids and target != c["id"]:
+                        out[c["id"]].add(target)
+    return out
+
+
+@cache
+def links() -> dict[str, set[str]]:
+    """Undirected view of cites(): a sanction khoản cites the violation, and either one can be the retrieval hit."""
+    out = defaultdict(set)
+    for src, targets in cites().items():
+        for t in targets:
+            out[src].add(t)
+            out[t].add(src)
+    return out
+
+
+@cache
+def by_id() -> dict[str, dict]:
+    return {c["id"]: c for c in chunks()}
+
+
+def rerank_ids(question: str, ids: set[str], n: int, max_length: int = GRAPH_RERANK_MAX_LENGTH) -> list[str]:
+    ids = sorted(ids)
+    if not ids:
+        return []
+    scores = rerank_scores(question, [embed_text(by_id()[i]) for i in ids], max_length)
+    return [i for _, i in sorted(zip(scores, ids, strict=True), reverse=True)[:n]]
+
+
+def build_context(hits: list[dict], question: str = "") -> list[dict]:
     """Small-to-big: expand each hit to its whole article if short, else to the hit plus the article's
-    sanction khoản; keep document order inside an article; then attach amendments."""
+    sanction khoản. With a question, also one graph hop: the GRAPH_EXTRA neighbours (citation edges) of the
+    hits that the reranker scores best. Document order inside an article; then attach amendments."""
     picked: dict[tuple[str, str], set[str]] = {}
     for h in hits:
         art = articles()[(h["doc_id"], h["dieu"])]
@@ -144,6 +201,12 @@ def build_context(hits: list[dict]) -> list[dict]:
             ids.update(c["id"] for c in art)
         else:
             ids.update([h["id"], *(c["id"] for c in art if SANCTION.match(c["text"]))])
+    if question:
+        taken = set().union(*picked.values())
+        for i in rerank_ids(
+            question, {n for h in hits for n in links().get(h["id"], ())} - taken, GRAPH_EXTRA
+        ):
+            picked.setdefault((by_id()[i]["doc_id"], by_id()[i]["dieu"]), set()).add(i)
     return with_amendments([c for key, ids in picked.items() for c in articles()[key] if c["id"] in ids])
 
 
@@ -187,7 +250,7 @@ def route(question: str, history: list[dict] | None = None) -> Route:
 def retrieve(question: str, legal_query: str = "") -> list[dict]:
     """Candidates of the question and of its legal rewrite are unioned, then reranked against the question."""
     hits = search(question, TOP_K, mode="dense", rerank=True, expansions=[legal_query] if legal_query else [])
-    return build_context(hits)
+    return build_context(hits, question)
 
 
 def _figures(text: str) -> tuple[set[int], set[int]]:

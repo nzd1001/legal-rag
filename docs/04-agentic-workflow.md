@@ -20,7 +20,7 @@ câu hỏi + history
    từ router        + nêu phạm vi                                                  │
    (không nêu                                         retrieve: dense(question ∪ legal_query) → rerank
    nội dung                                                                        │
-   pháp lý)                                           build_context: small-to-big + văn bản sửa đổi
+   pháp lý)                                           build_context: small-to-big + graph + sửa đổi
                                                                                    │
                                                       generate_stream → token…
                                                                                    │

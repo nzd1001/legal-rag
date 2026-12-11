@@ -122,7 +122,7 @@ uv run pytest   # 18 test, không cần GPU, Qdrant hay OpenAI
 |---|---|
 | `test_ingest.py` | Cấu trúc, tách khoản, Điều có hậu tố chữ, khoản bị bãi bỏ, văn bản sửa đổi; số Điều trên PDF thật là 89 / 55 / 21 và không còn rác |
 | `test_retrieval.py` | Thứ tự và loại trùng khi chèn văn bản sửa đổi |
-| `test_generation.py` | Small-to-big, ánh xạ trích dẫn, kiểm tra con số, che dữ liệu cá nhân, router bỏ qua RAG, luồng nhánh `legal`, lịch sử đưa cho LLM sinh câu trả lời (chỉ lượt cuối, bỏ `[n]` cũ) |
+| `test_generation.py` | Small-to-big và bước graph, parse trích dẫn giữa các khoản, ánh xạ trích dẫn, kiểm tra con số, che dữ liệu cá nhân, router bỏ qua RAG, luồng nhánh `legal`, lịch sử đưa cho LLM sinh câu trả lời (chỉ lượt cuối, bỏ `[n]` cũ) |
 | `test_api.py` | Thứ tự event SSE, truyền `session_id`, báo lỗi trong stream không lộ chi tiết, validate đầu vào |
 | `test_eval_metrics.py` | Cách tính recall và MRR ở hai mức, baseline BM25 |
 

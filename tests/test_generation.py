@@ -18,6 +18,34 @@ def test_build_context_small_to_big(monkeypatch):
     # long article: hit + sanction khoản only (document order); short article: whole article
     assert [x["id"] for x in ctx] == ["nd/d2/k2", "nd/d2/k3", "nd/d1/k1", "nd/d1/k2"]
 
+    # graph hop: the best-reranked neighbour of a hit joins its article in document order
+    monkeypatch.setattr(generation, "links", lambda: {"nd/d2/k2": {"nd/d2/k1"}})
+    monkeypatch.setattr(generation, "by_id", lambda: {x["id"]: x for x in long_})
+    monkeypatch.setattr(generation, "rerank_ids", lambda q, ids, n: sorted(ids)[:n])
+    ctx = generation.build_context([long_[1], short[1]], "câu hỏi")
+    assert [x["id"] for x in ctx] == ["nd/d2/k1", "nd/d2/k2", "nd/d2/k3", "nd/d1/k1", "nd/d1/k2"]
+
+
+def test_reference_graph_parses_citations(monkeypatch):
+    chunks = [
+        c("7", "4", "4. Phạt tiền đối với người điều khiển xe dùng điện thoại."),
+        c("7", "5", "5. Phạt tiền đối với hành vi khác."),
+        c(
+            "7",
+            "13",
+            "13. Ngoài việc bị áp dụng hình thức xử phạt... a) Thực hiện hành vi quy định tại điểm b "
+            "khoản 4; khoản 5 Điều này bị trừ 02 điểm; theo khoản 2 Điều 9 Luật Xử lý vi phạm hành chính.",
+        ),
+        c("8", "1", "1. Trừ trường hợp quy định tại điểm a, điểm b khoản 4 Điều 7 Nghị định này."),
+    ]
+    monkeypatch.setattr(generation, "chunks", lambda: chunks)
+    generation.cites.cache_clear()
+    try:
+        # ";" lists, cross-article references, other laws skipped
+        assert generation.cites() == {"nd/d7/k13": {"nd/d7/k4", "nd/d7/k5"}, "nd/d8/k1": {"nd/d7/k4"}}
+    finally:
+        generation.cites.cache_clear()
+
 
 def test_cited_maps_numbers_to_context_ids():
     ctx = [{"id": "a"}, {"id": "b"}, {"id": "c"}]
