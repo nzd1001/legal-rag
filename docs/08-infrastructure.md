@@ -98,7 +98,7 @@ Yêu cầu đặt ra từ đầu là chỉ dùng K8s nếu nó thực sự chứ
 | Điều phối nhiều service | Có 3 service, và chỉ 1 service có trạng thái (Qdrant) |
 | Service discovery, ingress | DNS nội bộ của Compose (`http://qdrant:6333`) đã đủ |
 
-Thêm K8s lúc này nghĩa là thêm manifest, Helm, ingress và GPU operator, nhưng không có lợi ích đo được nào. Repo tham khảo dùng K8s cùng Helm chart cho từng service. Ở đây, quyết định không dùng là có chủ đích, dựa trên đặc điểm tải của hệ thống.
+Thêm K8s lúc này nghĩa là thêm manifest, Helm, ingress và GPU operator, nhưng không có lợi ích đo được nào. Quyết định không dùng là có chủ đích, dựa trên đặc điểm tải của hệ thống.
 
 **Khi nào nên chuyển sang K8s:** khi cần nhiều GPU hoặc nhiều node, hoặc tách phần embedding và rerank thành một service riêng (ví dụ Text Embeddings Inference) để scale độc lập với API. Khi đó image và healthcheck hiện tại có thể dùng lại gần như nguyên vẹn trong Deployment, với readiness probe gọi `/health`.
 

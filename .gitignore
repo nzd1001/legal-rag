@@ -15,3 +15,6 @@ qdrant_data/
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
+
+# raw screen recording (100 MB); the README uses demo.gif and demo-720p.mp4
+image/demo.mp4

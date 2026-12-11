@@ -6,6 +6,12 @@ RAG chatbot hỏi đáp pháp luật giao thông đường bộ Việt Nam. Câu
 
 **Stack:** bge-m3 · bge-reranker-v2-m3 · Qdrant · OpenAI API · FastAPI (SSE) · Streamlit · Langfuse · Docker (GPU) · GitHub Actions
 
+## Demo
+
+![Demo](image/demo.gif)
+
+Video gốc (720p): [image/demo-720p.mp4](image/demo-720p.mp4)
+
 ## Kiến trúc
 
 ![Kiến trúc](image/architecture.svg)

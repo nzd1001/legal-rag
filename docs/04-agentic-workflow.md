@@ -84,8 +84,6 @@ Ví dụ chạy thật:
 
 **Vì sao không dùng memory dài hạn** (nhớ qua nhiều phiên, lưu vào DB): người hỏi luật hầu như không cần hệ thống nhớ các phiên trước, và lưu lịch sử chat là thêm một nơi chứa dữ liệu cá nhân phải bảo vệ.
 
-**So với repo tham khảo:** repo đó không có memory. Request chỉ gồm `query` và `limit`, mọi lời gọi LLM chỉ có một tin nhắn. Vì vậy câu hỏi nối tiếp như "còn xe máy thì sao?" bị xử lý như một câu riêng lẻ.
-
 ## Vì sao là workflow có rẽ nhánh, không phải agent tự do
 
 "Agentic" ở đây theo nghĩa **LLM quyết định luồng đi** (có tra cứu hay không, tra bằng truy vấn nào), nhưng trong một đồ thị cố định. Không có vòng lặp nào để LLM tự gọi tool bao nhiêu lần tuỳ ý. Lý do:
@@ -100,15 +98,13 @@ Ví dụ chạy thật:
   Với một vòng lặp agent tự do, số bước thay đổi theo từng lần chạy nên rất khó quy lỗi về đúng bước.
 - **Latency và chi phí có trần.** Mỗi câu tối đa 2 lời gọi LLM (route + generate) và 1 lượt retrieve.
 
-### So với repo tham khảo
+Hai lựa chọn thiết kế đi kèm:
 
-Repo tham khảo có hai thành phần "agentic":
-
-1. **Router `USE_RAG`**: câu không liên quan luật giao thông thì LLM **tự trả lời bằng kiến thức của nó**. Với một chatbot pháp luật, đây là lỗ hổng: người dùng nhận câu trả lời không có căn cứ, trông như cũng đáng tin. Ở đây câu ngoài phạm vi được **từ chối** bằng một câu cố định, chỉ nhánh chào hỏi mới được trả lời tự do, và nhánh đó bị cấm nêu nội dung pháp lý.
-2. **Vòng tự sửa query**: nếu LLM thấy context không đủ thì đề xuất query mới và retry. Ý tưởng hay, nhưng bản gốc parse "Refined Query:" bằng regex trên text tự do (dễ vỡ) và chưa đo hiệu quả. Ở đây router dùng structured output (Pydantic), nên không có bước parse nào có thể hỏng.
+- **Câu ngoài phạm vi bị từ chối** bằng một câu cố định, không để LLM tự trả lời bằng kiến thức của nó: với chatbot pháp luật, một câu trả lời không có căn cứ nhưng trông đáng tin là rủi ro. Chỉ nhánh chào hỏi được trả lời tự do, và nhánh đó bị cấm nêu nội dung pháp lý.
+- **Router dùng structured output** (Pydantic), nên không có bước parse text tự do nào có thể hỏng.
 
 ## Việc tiếp theo
 
-- **Retrieval tự sửa (corrective retrieval)**: khi câu trả lời là từ chối, retry một lần với truy vấn được viết lại. Đây là ý tưởng hay nhất của repo tham khảo, nhắm vào false refusal 5,8% và bẫy "xe máy". Chỉ giữ lại nếu eval cho thấy cải thiện.
+- **Retrieval tự sửa (corrective retrieval)**: khi câu trả lời là từ chối, retry một lần với truy vấn được viết lại, nhắm vào false refusal 5,8% và bẫy "xe máy". Chỉ giữ lại nếu eval cho thấy cải thiện.
 - Đánh giá router trên golden set. `run_gen_eval.py` đã báo `routed_away`; cần thêm khoảng 15 câu chào hỏi / hỏi về hệ thống để thử nhánh `chitchat`.
 - Câu hỏi nối tiếp kiểu "giải thích rõ ý 2" hiện vẫn retrieve lại từ đầu. Có thể dùng lại context của lượt trước, nếu eval cho thấy retrieve lại làm mất căn cứ.
